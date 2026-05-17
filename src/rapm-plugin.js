@@ -47,35 +47,31 @@ RapmExperimentPlugin.info = {
 };
 
 async function runRapmExperiment(displayElement, trial, jsPsych) {
-  const participant = await showParticipantForm(displayElement, jsPsych);
-  const debugMode = Boolean(trial.layout.debug_mode) || participant.participant_id === "0";
+  const participant = await showStartScreen(displayElement, jsPsych);
   const runtime = isJatosAvailable() ? "jatos" : "standalone";
 
   const practice = trial.practice;
   const formal = trial.formal;
 
   await preloadSection(displayElement, practice, "练习材料");
-  await showInstruction(displayElement, practice.instruction, practice.button_text, trial.layout, debugMode);
+  await showInstruction(displayElement, practice.instruction, practice.button_text, trial.layout);
   const practiceData = await runSection(displayElement, {
     sectionName: "practice",
     config: practice,
     layout: trial.layout,
-    debugMode,
   });
 
   await preloadSection(displayElement, formal, "正式测试材料");
-  await showInstruction(displayElement, formal.instruction, formal.button_text, trial.layout, debugMode);
+  await showInstruction(displayElement, formal.instruction, formal.button_text, trial.layout);
   const formalData = await runSection(displayElement, {
     sectionName: "formal",
     config: formal,
     layout: trial.layout,
-    debugMode,
   });
 
   const result = buildSessionResult({
     participant,
     runtime,
-    debugMode,
     practice,
     formal,
     practiceData,
@@ -85,71 +81,44 @@ async function runRapmExperiment(displayElement, trial, jsPsych) {
   return result;
 }
 
-function showParticipantForm(displayElement, jsPsych) {
+function showStartScreen(displayElement, jsPsych) {
   const query = jsPsych.data.urlVariables();
-  const inferredId = query.participant_id || query.id || query.PROLIFIC_PID || query.workerId || "";
-  const inferredSession = query.session || query.sess || "S1";
+  const participant = inferParticipant(query);
 
   displayElement.innerHTML = `
-    <section class="form-screen">
-      <form class="participant-form">
-        <div class="form-heading">
-          <div class="eyebrow">RAPM Online</div>
-          <h1>被试信息</h1>
-        </div>
-        <label>
-          <span>被试编号</span>
-          <input name="participant_id" autocomplete="off" required value="${escapeAttribute(inferredId)}">
-        </label>
-        <div class="form-grid">
-          <label>
-            <span>年龄</span>
-            <input name="age" inputmode="numeric" autocomplete="off">
-          </label>
-          <label>
-            <span>性别</span>
-            <input name="gender" autocomplete="off">
-          </label>
-        </div>
-        <label>
-          <span>场次</span>
-          <input name="session" autocomplete="off" value="${escapeAttribute(inferredSession)}">
-        </label>
-        <label>
-          <span>备注</span>
-          <textarea name="notes" rows="3"></textarea>
-        </label>
-        <p class="form-error" aria-live="polite"></p>
-        <button class="primary-action" type="submit">开始实验</button>
-      </form>
+    <section class="start-screen">
+      <div class="start-panel">
+        <h1>瑞文高级推理</h1>
+        <button class="primary-action start-button" type="button">开始</button>
+      </div>
     </section>
   `;
 
-  const form = displayElement.querySelector(".participant-form");
-  const error = displayElement.querySelector(".form-error");
+  const button = displayElement.querySelector(".start-button");
 
   return new Promise((resolve) => {
-    form.addEventListener("submit", async (event) => {
-      event.preventDefault();
-      const formData = new FormData(form);
-      const participant = {
-        participant_id: normalizeField(formData.get("participant_id")),
-        age: normalizeField(formData.get("age")),
-        gender: normalizeField(formData.get("gender")),
-        session: normalizeField(formData.get("session")) || "S1",
-        notes: normalizeField(formData.get("notes")),
-      };
-
-      if (!participant.participant_id) {
-        error.textContent = "需要填写被试编号。";
-        return;
-      }
-
-      error.textContent = "";
+    button.addEventListener("click", async () => {
       await requestFullscreenSafely();
       resolve(participant);
     });
   });
+}
+
+function inferParticipant(query) {
+  const jatos = window.jatos ?? {};
+  const participantId =
+    query.participant_id ||
+    query.id ||
+    query.PROLIFIC_PID ||
+    query.workerId ||
+    jatos.workerId ||
+    jatos.studyResultId ||
+    `local-${timestampForFilename()}`;
+
+  return {
+    participant_id: normalizeField(participantId),
+    session: normalizeField(query.session || query.sess || jatos.batchId || "S1"),
+  };
 }
 
 function preloadSection(displayElement, sectionConfig, label) {
@@ -204,8 +173,8 @@ function preloadSection(displayElement, sectionConfig, label) {
   });
 }
 
-function showInstruction(displayElement, text, buttonText, layout, debugMode) {
-  const delaySeconds = debugMode ? 0 : Number(layout.instruction_button_delay_seconds ?? 0);
+function showInstruction(displayElement, text, buttonText, layout) {
+  const delaySeconds = Number(layout.instruction_button_delay_seconds ?? 0);
   const lines = String(text || "")
     .split("\n")
     .map((line) => `<p>${escapeHtml(line)}</p>`)
@@ -250,13 +219,13 @@ function showInstruction(displayElement, text, buttonText, layout, debugMode) {
   });
 }
 
-function runSection(displayElement, { sectionName, config, layout, debugMode }) {
+function runSection(displayElement, { sectionName, config, layout }) {
   const items = config.items;
-  const durationSeconds = debugMode ? config.durations.debug : config.durations.normal;
+  const durationSeconds = Number(config.duration_seconds);
   const submitLabel = sectionName === "practice" ? "完成练习" : "提交作答";
   const maxVisibleNav = Number(layout.max_visible_nav ?? 12);
-  const showThreshold = getTimerShowThreshold(sectionName, layout, debugMode);
-  const redThreshold = getTimerRedThreshold(sectionName, layout, debugMode);
+  const showThreshold = getTimerShowThreshold(sectionName, layout);
+  const redThreshold = getTimerRedThreshold(sectionName, layout);
 
   let currentIndex = 0;
   let navOffset = 0;
@@ -437,7 +406,7 @@ function runSection(displayElement, { sectionName, config, layout, debugMode }) 
   });
 }
 
-function buildSessionResult({ participant, runtime, debugMode, practice, formal, practiceData, formalData }) {
+function buildSessionResult({ participant, runtime, practice, formal, practiceData, formalData }) {
   const practiceRows = buildRows(participant, "practice", practice.items, practiceData);
   const formalRows = buildRows(participant, "formal", formal.items, formalData);
   const rows = [...practiceRows, ...formalRows];
@@ -447,7 +416,6 @@ function buildSessionResult({ participant, runtime, debugMode, practice, formal,
   return {
     participant,
     runtime,
-    debug_mode: debugMode,
     time_created: new Date().toISOString(),
     practice: {
       set: practice.set,
@@ -530,24 +498,20 @@ function rowsToCsv(rows) {
   return [header.join(","), ...body].join("\r\n");
 }
 
-function getTimerShowThreshold(sectionName, layout, debugMode) {
+function getTimerShowThreshold(sectionName, layout) {
   if (sectionName === "practice") {
     return null;
   }
 
-  return debugMode
-    ? Number(layout.debug_timer_show_threshold_seconds ?? 20)
-    : Number(layout.formal_timer_show_threshold_seconds ?? 600);
+  return Number(layout.formal_timer_show_threshold_seconds ?? 600);
 }
 
-function getTimerRedThreshold(sectionName, layout, debugMode) {
+function getTimerRedThreshold(sectionName, layout) {
   if (sectionName === "practice") {
     return null;
   }
 
-  return debugMode
-    ? Number(layout.debug_timer_red_threshold_seconds ?? 10)
-    : Number(layout.timer_red_threshold_seconds ?? 300);
+  return Number(layout.timer_red_threshold_seconds ?? 300);
 }
 
 function findNextUnanswered(items, answers, currentIndex) {

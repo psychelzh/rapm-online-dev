@@ -35,6 +35,10 @@ The initial web config mirrors its phase structure:
 - Formal: 36 items, 40 minutes
 - Item image pattern: one matrix image plus eight option images per item
 
+The task component starts with a minimal title screen. Participant identifiers
+should normally come from JATOS or URL parameters such as `participant_id`;
+demographics can be collected in a separate JATOS component if needed.
+
 Stimulus images are ignored by git. For local testing, copy the original
 `stimuli/images` folder and `stimuli/answers.txt` into this repository's
 `stimuli` folder.

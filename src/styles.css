@@ -19,9 +19,7 @@ body {
   background: #08090b;
 }
 
-button,
-input,
-textarea {
+button {
   font: inherit;
 }
 
@@ -64,7 +62,7 @@ button:disabled {
 
 .boot-state,
 .error-screen,
-.form-screen,
+.start-screen,
 .preload-screen,
 .instruction-screen,
 .completion-screen {
@@ -81,7 +79,7 @@ button:disabled {
   text-align: center;
 }
 
-.participant-form,
+.start-panel,
 .error-screen,
 .preload-panel,
 .completion-panel {
@@ -90,10 +88,6 @@ button:disabled {
   border-radius: 8px;
   padding: 28px;
   background: #11151a;
-}
-
-.form-heading {
-  margin-bottom: 20px;
 }
 
 .eyebrow {
@@ -116,48 +110,9 @@ p {
   line-height: 1.65;
 }
 
-label {
-  display: grid;
-  gap: 8px;
-  margin-bottom: 14px;
-  color: #d5dce8;
-  text-align: left;
-}
-
-label span {
-  font-size: 14px;
-  color: #aab3c2;
-}
-
-input,
-textarea {
-  width: 100%;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 6px;
-  padding: 11px 12px;
-  color: #f6f8fb;
-  background: #07090c;
-  outline: none;
-}
-
-input:focus,
-textarea:focus,
 button:focus-visible {
   outline: 3px solid rgba(144, 190, 255, 0.7);
   outline-offset: 2px;
-}
-
-.form-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-
-.form-error {
-  min-height: 24px;
-  margin: 2px 0 14px;
-  color: #ff8f8f;
-  text-align: left;
 }
 
 .primary-action,
@@ -176,6 +131,18 @@ button:focus-visible {
   color: #ffffff;
   background: #1f7a3d;
   font-weight: 700;
+}
+
+.start-panel {
+  display: grid;
+  justify-items: center;
+  gap: 28px;
+  text-align: center;
+}
+
+.start-panel h1 {
+  margin: 0;
+  font-size: clamp(38px, 5vw, 64px);
 }
 
 .primary-action:hover:not(:disabled) {
@@ -426,7 +393,6 @@ button:focus-visible {
 }
 
 @media (max-width: 760px) {
-  .form-grid,
   .task-header {
     grid-template-columns: 1fr;
   }
