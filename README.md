@@ -2,8 +2,8 @@
 
 Browser-based RAPM experiment port targeting jsPsych and JATOS.
 
-This repository starts as a static JATOS-friendly study asset folder: `index.html`
-can be served directly during development, and the same files can later be placed
+This repository is a static JATOS-friendly study asset folder: `index.html` can
+be served directly during development, and the same files can later be placed
 inside a JATOS study component.
 
 ## Development
@@ -38,6 +38,9 @@ The initial web config mirrors its phase structure:
 Stimulus images are ignored by git. For local testing, copy the original
 `stimuli/images` folder and `stimuli/answers.txt` into this repository's
 `stimuli` folder.
+
+The project vendors jsPsych in `vendor/jspsych` so the JATOS study does not
+depend on a public CDN at runtime.
 
 ## JATOS Notes
 

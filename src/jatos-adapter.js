@@ -12,6 +12,8 @@ export function onJatosReady(callback) {
 }
 
 export function finishStudy(resultData) {
+  window.__lastRapmResult = resultData;
+
   if (!isJatosAvailable()) {
     console.info("Standalone result data", resultData);
     return;
