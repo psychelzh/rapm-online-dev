@@ -1,0 +1,46 @@
+# RAPM Online Dev
+
+Browser-based RAPM experiment port targeting jsPsych and JATOS.
+
+This repository starts as a static JATOS-friendly study asset folder: `index.html`
+can be served directly during development, and the same files can later be placed
+inside a JATOS study component.
+
+## Development
+
+```powershell
+npm run dev
+```
+
+Then open:
+
+```text
+http://127.0.0.1:5174/
+```
+
+The dev server is only for local browser testing. JATOS will serve these files
+from its own study assets directory.
+
+## Source Material
+
+The original local PsychoPy version lives at:
+
+```text
+C:\Users\liang\OneDrive\Documents\Research\experiments\rapm-dev
+```
+
+The initial web config mirrors its phase structure:
+
+- Practice: 12 items, 10 minutes
+- Formal: 36 items, 40 minutes
+- Item image pattern: one matrix image plus eight option images per item
+
+Stimulus images are ignored by git. For local testing, copy the original
+`stimuli/images` folder and `stimuli/answers.txt` into this repository's
+`stimuli` folder.
+
+## JATOS Notes
+
+When running inside JATOS, `index.html` loads `jatos.js` from the study component
+context. During local development, the app detects that JATOS is absent and runs
+in standalone mode.

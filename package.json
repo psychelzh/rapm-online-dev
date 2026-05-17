@@ -1,0 +1,17 @@
+{
+  "name": "rapm-online-dev",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Browser-based RAPM experiment targeting jsPsych and JATOS.",
+  "scripts": {
+    "dev": "python -m http.server 5174 --bind 127.0.0.1",
+    "check": "node --check src/config.js && node --check src/items.js && node --check src/jatos-adapter.js && node --check src/main.js"
+  },
+  "keywords": [
+    "rapm",
+    "jspsych",
+    "jatos",
+    "experiment"
+  ],
+  "license": "MIT"
+}

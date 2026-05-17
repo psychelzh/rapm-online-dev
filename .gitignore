@@ -1,0 +1,15 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.*
+*.log
+*.jzip
+
+# Study stimuli are large and may have distribution restrictions.
+stimuli/*
+!stimuli/.gitkeep
+!stimuli/README.md
+
+.DS_Store
+Thumbs.db

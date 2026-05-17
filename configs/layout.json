@@ -1,0 +1,11 @@
+{
+  "debug_mode": false,
+  "max_visible_nav": 12,
+  "instruction_button_delay_seconds": 5,
+  "formal_timer_show_threshold_seconds": 600,
+  "timer_red_threshold_seconds": 300,
+  "debug_timer_show_threshold_seconds": 20,
+  "debug_timer_red_threshold_seconds": 10,
+  "option_columns": 4,
+  "option_rows": 2
+}
