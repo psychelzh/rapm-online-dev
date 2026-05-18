@@ -611,44 +611,6 @@ function buildRows(participant, sectionName, items, sectionData) {
   });
 }
 
-export function renderCompletionScreen(displayElement, result) {
-  const json = JSON.stringify(result, null, 2);
-  const csv = rowsToCsv(result.rows);
-
-  displayElement.innerHTML = `
-    <section class="completion-screen">
-      <div class="completion-panel">
-        <h1>作答完成</h1>
-        <p>感谢您的作答。</p>
-        <div class="completion-actions">
-          <button class="secondary-action download-json" type="button">下载 JSON</button>
-          <button class="secondary-action download-csv" type="button">下载 CSV</button>
-        </div>
-      </div>
-    </section>
-  `;
-
-  displayElement.querySelector(".download-json").addEventListener("click", () => {
-    downloadText(`raven_session_${timestampForFilename()}.json`, json, "application/json");
-  });
-  displayElement.querySelector(".download-csv").addEventListener("click", () => {
-    downloadText(`raven_results_${timestampForFilename()}.csv`, csv, "text/csv");
-  });
-}
-
-function rowsToCsv(rows) {
-  const header = ["participant_id", "section", "item_id", "answer", "correct", "is_correct", "time"];
-  const body = rows.map((row) =>
-    header
-      .map((key) => {
-        const value = row[key] ?? "";
-        return `"${String(value).replace(/"/g, '""')}"`;
-      })
-      .join(",")
-  );
-  return [header.join(","), ...body].join("\r\n");
-}
-
 function getTimerShowThreshold(sectionName, layout) {
   if (sectionName === "practice") {
     return null;
@@ -712,16 +674,6 @@ async function requestFullscreenSafely() {
   } catch {
     // Browsers can deny fullscreen; the experiment can still proceed.
   }
-}
-
-function downloadText(filename, text, mimeType) {
-  const blob = new Blob([text], { type: `${mimeType};charset=utf-8` });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = filename;
-  link.click();
-  URL.revokeObjectURL(url);
 }
 
 function timestampForFilename() {

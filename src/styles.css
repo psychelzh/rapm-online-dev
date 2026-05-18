@@ -67,8 +67,7 @@ button:disabled {
 .start-screen,
 .consent-screen,
 .preload-screen,
-.instruction-screen,
-.completion-screen {
+.instruction-screen {
   min-height: 100dvh;
   display: grid;
   place-items: center;
@@ -77,16 +76,14 @@ button:disabled {
 
 .error-screen,
 .preload-screen,
-.instruction-screen,
-.completion-screen {
+.instruction-screen {
   text-align: center;
 }
 
 .start-panel,
 .consent-panel,
 .error-screen,
-.preload-panel,
-.completion-panel {
+.preload-panel {
   width: min(620px, 100%);
   border: 1px solid rgba(255, 255, 255, 0.18);
   border-radius: 8px;
@@ -163,7 +160,6 @@ label span {
 }
 
 .primary-action,
-.secondary-action,
 .icon-button,
 .nav-item,
 .option-tile {
@@ -242,17 +238,6 @@ label span {
 .primary-action:disabled {
   color: #a7adb8;
   background: #252932;
-}
-
-.secondary-action {
-  min-height: 44px;
-  padding: 10px 16px;
-  color: #ffffff;
-  background: #252b34;
-}
-
-.secondary-action:hover {
-  background: #303844;
 }
 
 .progress-track {
@@ -477,14 +462,6 @@ label span {
 
 .submit-button[hidden] {
   display: none;
-}
-
-.completion-actions {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 22px;
 }
 
 @media (max-width: 760px) {

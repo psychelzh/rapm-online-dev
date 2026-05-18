@@ -1,7 +1,7 @@
 import { loadExperimentConfig } from "./config.js";
 import { buildSections } from "./items.js";
 import { finishStudy, isJatosAvailable } from "./jatos-adapter.js";
-import { RapmExperimentPlugin, renderCompletionScreen } from "./rapm-plugin.js";
+import { RapmExperimentPlugin } from "./rapm-plugin.js";
 
 const app = document.querySelector("#app");
 
@@ -33,7 +33,6 @@ async function bootstrap() {
     const { practice, formal } = await buildSections(sequence);
 
     app.innerHTML = "";
-    let submittedResult = null;
 
     const jsPsych = window.initJsPsych({
       display_element: app,
@@ -44,9 +43,9 @@ async function bootstrap() {
       },
       on_finish: async (data) => {
         const values = data.values();
-        submittedResult = values[0] ?? null;
+        const result = values[0] ?? null;
         await exitFullscreenSafely();
-        finishStudy(submittedResult);
+        finishStudy(result);
         console.info("jsPsych data", values);
       },
     });
@@ -62,8 +61,7 @@ async function bootstrap() {
     ]);
 
     if (!isJatosAvailable()) {
-      const finalData = submittedResult ?? jsPsych.data.get().values()[0];
-      renderCompletionScreen(app, finalData);
+      window.location.assign("endPage.html");
     }
   } catch (error) {
     renderError(error);
