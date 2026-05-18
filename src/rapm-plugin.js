@@ -482,7 +482,6 @@ function runSection(displayElement, { sectionName, config, layout }) {
       item.options.forEach((option, index) => {
         const answer = index + 1;
         const button = document.createElement("button");
-        const number = document.createElement("span");
         const fallback = document.createElement("span");
         const useSprite = typeof option !== "string" && option.sprite && !isKnownImageFailure(option.sprite);
 
@@ -492,13 +491,9 @@ function runSection(displayElement, { sectionName, config, layout }) {
         button.setAttribute("aria-checked", String(selected === answer));
         button.classList.toggle("selected", selected === answer);
 
-        number.className = "option-number";
-        number.textContent = String(answer);
         fallback.className = "image-fallback";
         fallback.hidden = true;
-        fallback.textContent = String(answer);
-
-        button.appendChild(number);
+        fallback.textContent = "图片加载失败";
 
         if (useSprite) {
           button.appendChild(createOptionSprite(option, answer));

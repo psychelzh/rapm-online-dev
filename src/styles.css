@@ -422,22 +422,6 @@ label span {
   box-shadow: 0 0 0 3px rgba(255, 213, 74, 0.24) inset;
 }
 
-.option-number {
-  position: absolute;
-  top: 6px;
-  left: 8px;
-  z-index: 1;
-  display: grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  border-radius: 999px;
-  color: #101317;
-  background: #f4f7fb;
-  font-size: 13px;
-  font-weight: 800;
-}
-
 .option-tile img,
 .option-sprite {
   width: 100%;
