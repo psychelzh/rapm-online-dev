@@ -64,7 +64,6 @@ button:disabled {
 
 .boot-state,
 .error-screen,
-.start-screen,
 .consent-screen,
 .preload-screen,
 .instruction-screen {
@@ -80,7 +79,6 @@ button:disabled {
   text-align: center;
 }
 
-.start-panel,
 .consent-panel,
 .error-screen,
 .preload-panel {
@@ -174,18 +172,6 @@ label span {
   color: #ffffff;
   background: #1f7a3d;
   font-weight: 700;
-}
-
-.start-panel {
-  display: grid;
-  justify-items: center;
-  gap: 28px;
-  text-align: center;
-}
-
-.start-panel h1 {
-  margin: 0;
-  font-size: clamp(38px, 5vw, 64px);
 }
 
 .consent-screen {

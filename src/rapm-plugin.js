@@ -48,7 +48,7 @@ RapmExperimentPlugin.info = {
 };
 
 async function runRapmExperiment(displayElement, trial, jsPsych) {
-  const participant = await showStartScreen(displayElement, jsPsych);
+  const participant = inferParticipant(jsPsych.data.urlVariables());
   const runtime = isJatosAvailable() ? "jatos" : "standalone";
 
   const practice = trial.practice;
@@ -80,29 +80,6 @@ async function runRapmExperiment(displayElement, trial, jsPsych) {
   });
 
   return result;
-}
-
-function showStartScreen(displayElement, jsPsych) {
-  const query = jsPsych.data.urlVariables();
-  const participant = inferParticipant(query);
-
-  displayElement.innerHTML = `
-    <section class="start-screen">
-      <div class="start-panel">
-        <h1>瑞文高级推理</h1>
-        <button class="primary-action start-button" type="button">开始</button>
-      </div>
-    </section>
-  `;
-
-  const button = displayElement.querySelector(".start-button");
-
-  return new Promise((resolve) => {
-    button.addEventListener("click", async () => {
-      await requestFullscreenSafely();
-      resolve(participant);
-    });
-  });
 }
 
 function inferParticipant(query) {
@@ -659,16 +636,6 @@ function makeEvent(action, sectionStartedAt, itemId, answer) {
     elapsed_ms: Math.round(performance.now() - sectionStartedAt),
     timestamp: new Date().toISOString(),
   };
-}
-
-async function requestFullscreenSafely() {
-  try {
-    if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
-      await document.documentElement.requestFullscreen();
-    }
-  } catch {
-    // Browsers can deny fullscreen; the experiment can still proceed.
-  }
 }
 
 function timestampForFilename() {

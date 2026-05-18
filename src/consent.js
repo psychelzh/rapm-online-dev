@@ -112,7 +112,7 @@ function renderConsent(consentText) {
   const form = app.querySelector(".consent-panel");
   const error = app.querySelector(".form-error");
 
-  form.addEventListener("submit", (event) => {
+  form.addEventListener("submit", async (event) => {
     event.preventDefault();
     const result = buildConsentResult(new FormData(form), inferred, consentText);
     const validation = validateConsent(result);
@@ -123,6 +123,7 @@ function renderConsent(consentText) {
     }
 
     error.textContent = "";
+    await requestFullscreenSafely();
     continueToTask(result);
   });
 }
@@ -207,6 +208,16 @@ function continueToTask(result) {
   const url = new URL("index.html", window.location.href);
   url.searchParams.set("participant_id", result.participant.participant_id);
   window.location.assign(url.toString());
+}
+
+async function requestFullscreenSafely() {
+  try {
+    if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+      await document.documentElement.requestFullscreen();
+    }
+  } catch {
+    // Browsers can deny fullscreen; the task can still proceed.
+  }
 }
 
 function inferParticipantId() {
