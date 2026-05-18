@@ -49,6 +49,19 @@ Stimulus images are ignored by git. For local testing, copy the original
 `stimuli/images` folder and `stimuli/answers.txt` into this repository's
 `stimuli` folder.
 
+The runtime config uses optimized lossless WebP assets in `stimuli/optimized`.
+Generate them from the original JPG files with:
+
+```powershell
+npm run build:stimuli
+```
+
+This keeps each question image separate and combines each item's eight answer
+options into one sprite, reducing image requests from 432 files to 96 files.
+The task runtime references `stimuli/optimized` only; original JPG files are
+source material for regeneration and do not need to be included in deployment
+packages.
+
 The project vendors jsPsych in `vendor/jspsych` so the JATOS study does not
 depend on a public CDN at runtime.
 

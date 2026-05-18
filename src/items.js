@@ -1,4 +1,6 @@
-export function buildItemsFromPattern(pattern, count, answers, startIndex, sectionPrefix) {
+export function buildItemsFromConfig(config, answers, startIndex, sectionPrefix) {
+  const count = Number(config.count);
+
   return Array.from({ length: count }, (_, index) => {
     const itemNumber = index + 1;
     const padded = String(itemNumber).padStart(2, "0");
@@ -6,13 +8,34 @@ export function buildItemsFromPattern(pattern, count, answers, startIndex, secti
 
     return {
       id: `${sectionPrefix}${padded}`,
-      question_image: pattern.replace("{XX}", padded).replace("{Y}", "0"),
-      options: Array.from({ length: 8 }, (_, optionIndex) =>
-        pattern.replace("{XX}", padded).replace("{Y}", String(optionIndex + 1))
-      ),
+      question_image: resolvePattern(config.question_pattern ?? config.pattern, padded, "0"),
+      options: buildOptions(config, padded),
       correct,
     };
   });
+}
+
+function buildOptions(config, padded) {
+  const optionCount = Number(config.option_count ?? 8);
+
+  if (config.options_sprite_pattern) {
+    return Array.from({ length: optionCount }, (_, optionIndex) => ({
+      sprite: resolvePattern(config.options_sprite_pattern, padded, "options"),
+      sprite_index: optionIndex,
+      sprite_columns: Number(config.options_sprite_columns ?? 4),
+      sprite_rows: Number(config.options_sprite_rows ?? 2),
+      sprite_cell_width: Number(config.options_sprite_cell_width ?? 120),
+      sprite_cell_height: Number(config.options_sprite_cell_height ?? 100),
+    }));
+  }
+
+  return Array.from({ length: optionCount }, (_, optionIndex) =>
+    resolvePattern(config.pattern, padded, String(optionIndex + 1))
+  );
+}
+
+function resolvePattern(pattern, padded, option) {
+  return pattern.replace("{XX}", padded).replace("{Y}", option);
 }
 
 export async function loadAnswers(path) {
@@ -36,24 +59,12 @@ export async function buildSections(sequence) {
 
   const practice = {
     ...sequence.practice,
-    items: buildItemsFromPattern(
-      sequence.practice.pattern,
-      sequence.practice.count,
-      answers,
-      0,
-      "P"
-    ),
+    items: buildItemsFromConfig(sequence.practice, answers, 0, "P"),
   };
 
   const formal = {
     ...sequence.formal,
-    items: buildItemsFromPattern(
-      sequence.formal.pattern,
-      sequence.formal.count,
-      answers,
-      sequence.practice.count,
-      "F"
-    ),
+    items: buildItemsFromConfig(sequence.formal, answers, sequence.practice.count, "F"),
   };
 
   return { practice, formal, answers };

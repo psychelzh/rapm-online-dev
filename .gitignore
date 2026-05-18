@@ -5,6 +5,8 @@ coverage/
 .env.*
 *.log
 *.jzip
+__pycache__/
+*.pyc
 
 # Study stimuli are large and may have distribution restrictions.
 stimuli/*

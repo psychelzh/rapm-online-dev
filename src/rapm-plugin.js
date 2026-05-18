@@ -145,7 +145,7 @@ function getConsentInfo() {
 }
 
 function preloadSection(displayElement, sectionConfig, label) {
-  const images = unique(sectionConfig.items.flatMap((item) => [item.question_image, ...item.options]));
+  const images = unique(sectionConfig.items.flatMap((item) => getItemImageSources(item)));
 
   displayElement.innerHTML = `
     <section class="preload-screen">
@@ -205,6 +205,7 @@ function preloadImage(src) {
 
   const entry = {
     image,
+    ok: null,
     promise: null,
   };
 
@@ -218,10 +219,12 @@ function preloadImage(src) {
         // Loaded images are still usable when decode() rejects in older engines.
       }
 
+      entry.ok = true;
       resolve({ src, ok: true });
     };
 
     image.onerror = () => {
+      entry.ok = false;
       resolve({ src, ok: false });
     };
 
@@ -233,9 +236,24 @@ function preloadImage(src) {
 }
 
 function warmItemImages(item) {
-  [item.question_image, ...item.options].forEach((src) => {
+  getItemImageSources(item).forEach((src) => {
     preloadImage(src);
   });
+}
+
+function getItemImageSources(item) {
+  return [
+    item.question_image,
+    ...item.options.map((option) => getOptionImageSource(option)),
+  ];
+}
+
+function getOptionImageSource(option) {
+  return typeof option === "string" ? option : option.sprite || option.image || "";
+}
+
+function isKnownImageFailure(src) {
+  return imagePreloadCache.get(src)?.ok === false;
 }
 
 function prepareRenderedImage(imageElement, src) {
@@ -251,6 +269,40 @@ function prepareRenderedImage(imageElement, src) {
   }
 
   imageElement.src = src;
+}
+
+function createOptionSprite(option, answer) {
+  const columns = Number(option.sprite_columns ?? 4);
+  const rows = Number(option.sprite_rows ?? 2);
+  const cellWidth = Number(option.sprite_cell_width ?? 120);
+  const cellHeight = Number(option.sprite_cell_height ?? 100);
+  const column = option.sprite_index % columns;
+  const row = Math.floor(option.sprite_index / columns);
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  const image = document.createElementNS("http://www.w3.org/2000/svg", "image");
+
+  svg.classList.add("option-sprite");
+  svg.setAttribute("viewBox", `0 0 ${cellWidth} ${cellHeight}`);
+  svg.setAttribute("role", "img");
+  svg.setAttribute("aria-label", `选项 ${answer}`);
+  image.setAttribute("href", option.sprite);
+  image.setAttributeNS("http://www.w3.org/1999/xlink", "href", option.sprite);
+  image.setAttribute("x", String(-column * cellWidth));
+  image.setAttribute("y", String(-row * cellHeight));
+  image.setAttribute("width", String(columns * cellWidth));
+  image.setAttribute("height", String(rows * cellHeight));
+  svg.appendChild(image);
+
+  return svg;
+}
+
+function createOptionImage(option, answer) {
+  const image = document.createElement("img");
+
+  image.alt = `选项 ${answer}`;
+  prepareRenderedImage(image, option);
+
+  return image;
 }
 
 function showInstruction(displayElement, text, buttonText, layout) {
@@ -420,32 +472,48 @@ function runSection(displayElement, { sectionName, config, layout }) {
       warmItemImages(item);
       questionFallback.hidden = true;
       questionImage.hidden = false;
-      prepareRenderedImage(questionImage, item.question_image);
       questionImage.onerror = () => {
         questionImage.hidden = true;
         questionFallback.hidden = false;
       };
+      prepareRenderedImage(questionImage, item.question_image);
 
       optionsGrid.innerHTML = "";
-      item.options.forEach((src, index) => {
+      item.options.forEach((option, index) => {
         const answer = index + 1;
         const button = document.createElement("button");
+        const number = document.createElement("span");
+        const fallback = document.createElement("span");
+        const useSprite = typeof option !== "string" && option.sprite && !isKnownImageFailure(option.sprite);
+
         button.type = "button";
         button.className = "option-tile";
         button.setAttribute("aria-label", `选项 ${answer}`);
         button.setAttribute("aria-checked", String(selected === answer));
         button.classList.toggle("selected", selected === answer);
-        button.innerHTML = `
-          <span class="option-number">${answer}</span>
-          <img alt="选项 ${answer}" loading="eager" decoding="sync" fetchpriority="high">
-          <span class="image-fallback" hidden>${answer}</span>
-        `;
-        const optionImage = button.querySelector("img");
-        prepareRenderedImage(optionImage, src);
-        optionImage.addEventListener("error", (event) => {
-          event.currentTarget.hidden = true;
-          button.querySelector(".image-fallback").hidden = false;
-        });
+
+        number.className = "option-number";
+        number.textContent = String(answer);
+        fallback.className = "image-fallback";
+        fallback.hidden = true;
+        fallback.textContent = String(answer);
+
+        button.appendChild(number);
+
+        if (useSprite) {
+          button.appendChild(createOptionSprite(option, answer));
+        } else if (typeof option === "string") {
+          const optionImage = createOptionImage(option, answer);
+          optionImage.addEventListener("error", (event) => {
+            event.currentTarget.hidden = true;
+            fallback.hidden = false;
+          });
+          button.appendChild(optionImage);
+        } else {
+          fallback.hidden = false;
+        }
+
+        button.appendChild(fallback);
         button.addEventListener("click", () => {
           answers[item.id] = answer;
           responseTimes[item.id] = performance.now();
