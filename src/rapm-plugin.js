@@ -1,6 +1,7 @@
 import { isJatosAvailable } from "./jatos-adapter.js";
 
 const ParameterType = window.jsPsychModule?.ParameterType ?? {};
+const imagePreloadCache = new Map();
 
 export class RapmExperimentPlugin {
   constructor(jsPsych) {
@@ -106,7 +107,10 @@ function showStartScreen(displayElement, jsPsych) {
 
 function inferParticipant(query) {
   const jatos = window.jatos ?? {};
+  const consentInfo = getConsentInfo();
+  const consentParticipant = consentInfo?.participant ?? {};
   const participantId =
+    consentParticipant.participant_id ||
     query.participant_id ||
     query.id ||
     query.PROLIFIC_PID ||
@@ -118,7 +122,26 @@ function inferParticipant(query) {
   return {
     participant_id: normalizeField(participantId),
     session: normalizeField(query.session || query.sess || jatos.batchId || "S1"),
+    age: normalizeField(consentParticipant.age),
+    gender: normalizeField(consentParticipant.gender),
+    vision: normalizeField(consentParticipant.vision),
+    education: normalizeField(consentParticipant.education),
+    device: normalizeField(consentParticipant.device),
+    quiet_environment: Boolean(consentParticipant.quiet_environment),
   };
+}
+
+function getConsentInfo() {
+  const sessionConsent = window.jatos?.studySessionData?.consent_info;
+  if (sessionConsent) {
+    return sessionConsent;
+  }
+
+  try {
+    return JSON.parse(window.localStorage.getItem("rapmConsentInfo") || "null");
+  } catch {
+    return null;
+  }
 }
 
 function preloadSection(displayElement, sectionConfig, label) {
@@ -158,19 +181,76 @@ function preloadSection(displayElement, sectionConfig, label) {
     };
 
     images.forEach((src) => {
-      const image = new Image();
-      image.onload = () => {
+      preloadImage(src).then((result) => {
+        if (!result.ok) {
+          failures.push(src);
+        }
+
         loaded += 1;
         update();
-      };
-      image.onerror = () => {
-        failures.push(src);
-        loaded += 1;
-        update();
-      };
-      image.src = src;
+      });
     });
   });
+}
+
+function preloadImage(src) {
+  const existing = imagePreloadCache.get(src);
+  if (existing) {
+    return existing.promise;
+  }
+
+  const image = new Image();
+  image.loading = "eager";
+  image.decoding = "async";
+
+  const entry = {
+    image,
+    promise: null,
+  };
+
+  entry.promise = new Promise((resolve) => {
+    image.onload = async () => {
+      try {
+        if (typeof image.decode === "function") {
+          await image.decode();
+        }
+      } catch {
+        // Loaded images are still usable when decode() rejects in older engines.
+      }
+
+      resolve({ src, ok: true });
+    };
+
+    image.onerror = () => {
+      resolve({ src, ok: false });
+    };
+
+    image.src = src;
+  });
+
+  imagePreloadCache.set(src, entry);
+  return entry.promise;
+}
+
+function warmItemImages(item) {
+  [item.question_image, ...item.options].forEach((src) => {
+    preloadImage(src);
+  });
+}
+
+function prepareRenderedImage(imageElement, src) {
+  const cached = imagePreloadCache.get(src)?.image;
+
+  imageElement.loading = "eager";
+  imageElement.decoding = "sync";
+  imageElement.fetchPriority = "high";
+
+  if (cached?.naturalWidth && cached?.naturalHeight) {
+    imageElement.width = cached.naturalWidth;
+    imageElement.height = cached.naturalHeight;
+  }
+
+  imageElement.src = src;
 }
 
 function showInstruction(displayElement, text, buttonText, layout) {
@@ -337,9 +417,10 @@ function runSection(displayElement, { sectionName, config, layout }) {
       const item = items[currentIndex];
       const selected = answers[item.id] ?? null;
 
+      warmItemImages(item);
       questionFallback.hidden = true;
       questionImage.hidden = false;
-      questionImage.src = item.question_image;
+      prepareRenderedImage(questionImage, item.question_image);
       questionImage.onerror = () => {
         questionImage.hidden = true;
         questionFallback.hidden = false;
@@ -356,10 +437,12 @@ function runSection(displayElement, { sectionName, config, layout }) {
         button.classList.toggle("selected", selected === answer);
         button.innerHTML = `
           <span class="option-number">${answer}</span>
-          <img src="${escapeAttribute(src)}" alt="选项 ${answer}">
+          <img alt="选项 ${answer}" loading="eager" decoding="sync" fetchpriority="high">
           <span class="image-fallback" hidden>${answer}</span>
         `;
-        button.querySelector("img").addEventListener("error", (event) => {
+        const optionImage = button.querySelector("img");
+        prepareRenderedImage(optionImage, src);
+        optionImage.addEventListener("error", (event) => {
           event.currentTarget.hidden = true;
           button.querySelector(".image-fallback").hidden = false;
         });

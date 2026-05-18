@@ -39,6 +39,12 @@ The task component starts with a minimal title screen. Participant identifiers
 should normally come from JATOS or URL parameters such as `participant_id`;
 demographics can be collected in a separate JATOS component if needed.
 
+This repository includes an optional `consent.html` component for that purpose.
+Use it before `index.html` in a two-component JATOS study when you need consent,
+age, gender, vision, education, device, and environment confirmation.
+The consent text lives in `configs/consent.json` so wording/version updates do
+not require code changes.
+
 Stimulus images are ignored by git. For local testing, copy the original
 `stimuli/images` folder and `stimuli/answers.txt` into this repository's
 `stimuli` folder.

@@ -19,7 +19,9 @@ body {
   background: #08090b;
 }
 
-button {
+button,
+input,
+select {
   font: inherit;
 }
 
@@ -63,6 +65,7 @@ button:disabled {
 .boot-state,
 .error-screen,
 .start-screen,
+.consent-screen,
 .preload-screen,
 .instruction-screen,
 .completion-screen {
@@ -80,6 +83,7 @@ button:disabled {
 }
 
 .start-panel,
+.consent-panel,
 .error-screen,
 .preload-panel,
 .completion-panel {
@@ -115,6 +119,49 @@ button:focus-visible {
   outline-offset: 2px;
 }
 
+input,
+select {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 6px;
+  padding: 10px 12px;
+  color: #f6f8fb;
+  background: #07090c;
+  outline: none;
+}
+
+input:focus,
+select:focus {
+  outline: 3px solid rgba(144, 190, 255, 0.7);
+  outline-offset: 2px;
+}
+
+label {
+  display: grid;
+  gap: 8px;
+  color: #d5dce8;
+  text-align: left;
+}
+
+label span {
+  font-size: 14px;
+  color: #aab3c2;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.form-error {
+  min-height: 24px;
+  margin: 0;
+  color: #ff8f8f;
+  text-align: left;
+}
+
 .primary-action,
 .secondary-action,
 .icon-button,
@@ -143,6 +190,49 @@ button:focus-visible {
 .start-panel h1 {
   margin: 0;
   font-size: clamp(38px, 5vw, 64px);
+}
+
+.consent-screen {
+  overflow: auto;
+}
+
+.consent-panel {
+  display: grid;
+  gap: 14px;
+}
+
+.consent-heading {
+  display: grid;
+  gap: 8px;
+  text-align: center;
+}
+
+.consent-heading h1 {
+  margin: 0;
+}
+
+.consent-copy {
+  padding: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.045);
+}
+
+.consent-copy p + p {
+  margin-top: 8px;
+}
+
+.checkbox-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+}
+
+.checkbox-row input {
+  width: 18px;
+  min-height: 18px;
+  margin: 2px 0 0;
 }
 
 .primary-action:hover:not(:disabled) {
@@ -393,6 +483,10 @@ button:focus-visible {
 }
 
 @media (max-width: 760px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
   .task-header {
     grid-template-columns: 1fr;
   }

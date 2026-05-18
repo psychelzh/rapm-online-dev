@@ -19,19 +19,28 @@ export function finishStudy(resultData) {
     return;
   }
 
-  const payload = JSON.stringify(resultData);
-
-  if (typeof window.jatos.startNextComponent === "function") {
-    window.jatos.startNextComponent(payload);
+  if (hasNextComponent() && typeof window.jatos.startNextComponent === "function") {
+    window.jatos.startNextComponent(resultData);
     return;
   }
 
   if (typeof window.jatos.endStudy === "function") {
-    window.jatos.endStudy(payload);
+    window.jatos.endStudy(resultData);
     return;
   }
 
   if (typeof window.jatos.submitResultData === "function") {
-    window.jatos.submitResultData(payload);
+    window.jatos.submitResultData(resultData);
   }
+}
+
+function hasNextComponent() {
+  const position = Number(window.jatos?.componentPos);
+  const length = Number(window.jatos?.studyLength);
+
+  if (Number.isFinite(position) && Number.isFinite(length)) {
+    return position < length;
+  }
+
+  return false;
 }
