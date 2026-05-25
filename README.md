@@ -80,5 +80,23 @@ Then open local JATOS:
 http://127.0.0.1:9000/jatos/login
 ```
 
+For the first import, start JATOS without live mounting:
+
+```powershell
+npm run jatos:local
+```
+
 Import the generated `.jzip` from `dist`, then run the `RAPM` component with a
 personal single link or the JATOS test run button.
+
+To preview local edits without rebuilding the `.jzip` after every change, import
+the component once, then run:
+
+```powershell
+npm run jatos:live
+```
+
+This restarts the local Docker JATOS container and mounts this repository as the
+study assets folder `rapm_component`. JATOS still uses its database record for
+the study/component, but the HTML, JavaScript, CSS, configs, and stimuli are read
+directly from the working tree.
