@@ -84,10 +84,9 @@ async function runRapmExperiment(displayElement, trial, jsPsych) {
 
 function inferParticipant(query) {
   const jatos = window.jatos ?? {};
-  const consentInfo = getConsentInfo();
-  const consentParticipant = consentInfo?.participant ?? {};
+  const sessionParticipant = getSessionParticipant();
   const participantId =
-    consentParticipant.participant_id ||
+    sessionParticipant.participant_id ||
     query.participant_id ||
     query.id ||
     query.PROLIFIC_PID ||
@@ -99,25 +98,30 @@ function inferParticipant(query) {
   return {
     participant_id: normalizeField(participantId),
     session: normalizeField(query.session || query.sess || jatos.batchId || "S1"),
-    age: normalizeField(consentParticipant.age),
-    gender: normalizeField(consentParticipant.gender),
-    vision: normalizeField(consentParticipant.vision),
-    education: normalizeField(consentParticipant.education),
-    device: normalizeField(consentParticipant.device),
-    quiet_environment: Boolean(consentParticipant.quiet_environment),
+    age: normalizeField(sessionParticipant.age),
+    gender: normalizeField(sessionParticipant.gender),
+    vision: normalizeField(sessionParticipant.vision),
+    education: normalizeField(sessionParticipant.education),
+    device: normalizeField(sessionParticipant.device),
+    quiet_environment: Boolean(sessionParticipant.quiet_environment),
   };
 }
 
-function getConsentInfo() {
-  const sessionConsent = window.jatos?.studySessionData?.consent_info;
-  if (sessionConsent) {
-    return sessionConsent;
+function getSessionParticipant() {
+  const sessionData = window.jatos?.studySessionData ?? {};
+
+  if (sessionData.participant) {
+    return sessionData.participant;
+  }
+
+  if (sessionData.consent_info?.participant) {
+    return sessionData.consent_info.participant;
   }
 
   try {
-    return JSON.parse(window.localStorage.getItem("rapmConsentInfo") || "null");
+    return JSON.parse(window.localStorage.getItem("rapmConsentInfo") || "null")?.participant ?? {};
   } catch {
-    return null;
+    return {};
   }
 }
 
@@ -537,6 +541,7 @@ function buildSessionResult({ participant, runtime, practice, formal, practiceDa
   const formalCorrect = countCorrect(formalRows);
 
   return {
+    component: "rapm",
     participant,
     runtime,
     time_created: new Date().toISOString(),

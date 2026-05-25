@@ -1,6 +1,35 @@
-# RAPM Online Dev
+# RAPM JATOS Component
 
-Browser-based RAPM experiment targeting jsPsych and JATOS.
+Reusable jsPsych/JATOS component for the Raven Advanced Progressive Matrices task.
+
+This repository is now the RAPM task component only. Consent, demographic forms,
+and battery-level flow should live in the host JATOS study.
+
+The previous full study scaffold is preserved on the `archive` branch.
+
+## Component Entry
+
+In JATOS, add a component whose HTML file path is:
+
+```text
+index.html
+```
+
+The component starts the RAPM task directly. If the host battery should run in
+fullscreen, request fullscreen in the preceding instruction or consent component
+before calling `jatos.startNextComponent()`.
+
+## Battery Integration
+
+The component reads participant information from:
+
+1. `jatos.studySessionData.participant`
+2. `jatos.studySessionData.consent_info.participant`
+3. URL parameters such as `participant_id`, `id`, `PROLIFIC_PID`, or `workerId`
+4. JATOS IDs
+
+When the task is complete, it sends the RAPM result to JATOS and advances to the
+next component when one exists. If it is the final component, it ends the study.
 
 ## Development
 
@@ -11,7 +40,7 @@ npm run dev
 Open:
 
 ```text
-http://127.0.0.1:5174/
+http://127.0.0.1:5174/index.html?participant_id=test
 ```
 
 ## Stimuli
@@ -29,13 +58,27 @@ Then generate optimized WebP stimuli:
 npm run build:stimuli
 ```
 
-The app uses `stimuli/optimized` at runtime.
+The component uses `stimuli/optimized` at runtime.
 
-## JATOS
+## Check
 
-Use these components in order:
+```powershell
+npm run check
+```
 
-1. `consent.html`
-2. `index.html`
+## Local JATOS Test
 
-`endPage.html` is the shared Chinese completion page for JATOS and local runs.
+Build a JATOS study archive:
+
+```powershell
+npm run package:jatos
+```
+
+Then open local JATOS:
+
+```text
+http://127.0.0.1:9000/jatos/login
+```
+
+Import the generated `.jzip` from `dist`, then run the `RAPM` component with a
+personal single link or the JATOS test run button.

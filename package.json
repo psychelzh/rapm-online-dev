@@ -1,12 +1,13 @@
 {
-  "name": "rapm-online-dev",
+  "name": "rapm-jatos-component",
   "version": "0.1.0",
   "private": true,
-  "description": "Browser-based RAPM experiment targeting jsPsych and JATOS.",
+  "description": "Reusable RAPM task component targeting jsPsych and JATOS.",
   "scripts": {
     "dev": "python scripts/dev_server.py",
     "build:stimuli": "python scripts/build_optimized_stimuli.py",
-    "check": "node --check src/config.js && node --check src/items.js && node --check src/jatos-adapter.js && node --check src/consent.js && node --check src/rapm-plugin.js && node --check src/main.js"
+    "package:jatos": "python scripts/package_jzip.py",
+    "check": "node --check src/config.js && node --check src/items.js && node --check src/jatos-adapter.js && node --check src/rapm-plugin.js && node --check src/main.js"
   },
   "keywords": [
     "rapm",
