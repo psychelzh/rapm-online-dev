@@ -1,4 +1,5 @@
 import { isJatosAvailable } from "./jatos-adapter.js";
+import { COMPONENT_VERSION } from "./version.js";
 
 const ParameterType = window.jsPsychModule?.ParameterType ?? {};
 const imagePreloadCache = new Map();
@@ -561,6 +562,7 @@ function buildSessionResult({ participant, runtime, practice, formal, practiceDa
 
   return {
     component: "rapm",
+    component_version: COMPONENT_VERSION,
     participant,
     runtime,
     time_created: new Date().toISOString(),

@@ -66,6 +66,17 @@ The component uses `stimuli/optimized` at runtime.
 npm run check
 ```
 
+## Versioning
+
+This component follows semantic versioning:
+
+- MAJOR: changes that affect task interpretation, scoring, stimuli, timing, item order, result field compatibility, or JATOS integration contracts.
+- MINOR: added capabilities or backward-compatible improvements that do not change existing data meaning.
+- PATCH: bug fixes, layout fixes, text fixes, and small performance improvements that do not change task logic or data structure.
+
+Record changes in `CHANGELOG.md`. RAPM result data includes `component_version`
+so exported data can be traced back to the component version used during a run.
+
 ## Local JATOS Test
 
 Build a JATOS study archive:

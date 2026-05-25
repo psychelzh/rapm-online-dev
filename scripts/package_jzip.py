@@ -22,6 +22,7 @@ ASSET_PATHS = [
     "src/main.js",
     "src/rapm-plugin.js",
     "src/styles.css",
+    "src/version.js",
     "stimuli/answers.txt",
     "stimuli/optimized",
     "vendor/jspsych",
@@ -33,7 +34,8 @@ def main() -> None:
     DIST.mkdir(exist_ok=True)
 
     timestamp = datetime.now().strftime("%Y%m%d-%H%M%S")
-    archive_path = DIST / f"rapm_component-{timestamp}.jzip"
+    version = read_package_version()
+    archive_path = DIST / f"rapm_component-v{version}-{timestamp}.jzip"
 
     with ZipFile(archive_path, "w", ZIP_DEFLATED) as archive:
         write_jas(archive)
@@ -62,12 +64,13 @@ def write_jas(archive: ZipFile) -> None:
     study_uuid = str(uuid4())
     component_uuid = str(uuid4())
     batch_uuid = str(uuid4())
+    version = read_package_version()
     jas = {
         "version": "3",
         "data": {
             "uuid": study_uuid,
-            "title": "RAPM Component",
-            "description": "Reusable RAPM task component.",
+            "title": f"RAPM Component {version}",
+            "description": f"Reusable RAPM task component version {version}.",
             "groupStudy": False,
             "linearStudy": True,
             "allowPreview": True,
@@ -107,6 +110,11 @@ def write_jas(archive: ZipFile) -> None:
         },
     }
     archive.writestr("rapm_component.jas", json.dumps(jas, ensure_ascii=False, indent=2))
+
+
+def read_package_version() -> str:
+    with (ROOT / "package.json").open(encoding="utf-8") as file:
+        return json.load(file)["version"]
 
 
 def write_directory(archive: ZipFile, source: Path, target: Path) -> None:
