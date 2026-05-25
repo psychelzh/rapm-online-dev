@@ -76,6 +76,12 @@ if (isJatosAvailable() && typeof window.jatos.onLoad === "function") {
 
 async function exitFullscreenSafely() {
   try {
+    screen.orientation?.unlock?.();
+  } catch {
+    // Orientation unlock is not available in every browser.
+  }
+
+  try {
     if (document.fullscreenElement && document.exitFullscreen) {
       await document.exitFullscreen();
     }

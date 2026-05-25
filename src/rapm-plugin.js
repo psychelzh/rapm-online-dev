@@ -323,13 +323,32 @@ function showInstruction(displayElement, text, buttonText, layout) {
       }
     }, 1000);
 
-    button.addEventListener("click", () => {
+    button.addEventListener("click", async () => {
       window.clearInterval(interval);
+      await enterFullscreenAndLockLandscape();
       resolve();
     });
 
     update();
   });
+}
+
+async function enterFullscreenAndLockLandscape() {
+  try {
+    if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+      await document.documentElement.requestFullscreen();
+    }
+  } catch {
+    // Fullscreen and orientation lock are best-effort browser features.
+  }
+
+  try {
+    if (screen.orientation?.lock) {
+      await screen.orientation.lock("landscape");
+    }
+  } catch {
+    // Some browsers only allow orientation lock in installed apps or fullscreen.
+  }
 }
 
 function runSection(displayElement, { sectionName, config, layout }) {

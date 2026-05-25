@@ -267,15 +267,17 @@ button:focus-visible {
 .stimulus-layout {
   min-height: 0;
   display: grid;
-  grid-template-rows: minmax(160px, 0.92fr) minmax(210px, 1fr);
+  grid-template-rows: minmax(0, 0.92fr) minmax(0, 1fr);
   gap: clamp(8px, 1.2vh, 14px);
-  align-items: stretch;
+  align-items: center;
 }
 
 .question-frame {
   position: relative;
   min-height: 0;
-  width: min(760px, 72vw);
+  aspect-ratio: 9 / 7;
+  width: min(760px, 76dvw, calc(42dvh * 9 / 7));
+  max-height: 100%;
   display: grid;
   place-items: center;
   justify-self: center;
@@ -295,7 +297,9 @@ button:focus-visible {
   grid-template-columns: repeat(4, minmax(120px, 1fr));
   grid-template-rows: repeat(2, minmax(0, 1fr));
   gap: clamp(8px, 1.1vh, 12px);
-  width: min(920px, 76vw);
+  aspect-ratio: 12 / 5;
+  width: min(920px, 80dvw, calc(44dvh * 12 / 5));
+  max-height: 100%;
   min-height: 0;
   margin: 0 auto;
 }
@@ -337,38 +341,104 @@ button:focus-visible {
 }
 
 .task-footer {
-  min-height: clamp(44px, 5.6vh, 56px);
+  height: clamp(52px, 7vh, 60px);
+  min-height: 0;
   display: grid;
   place-items: center;
 }
 
 .submit-button[hidden] {
-  display: none;
+  display: inline-block;
+  visibility: hidden;
 }
 
-@media (max-width: 760px) {
-  .task-header {
-    grid-template-columns: 1fr;
+@media (orientation: landscape) and (max-height: 520px) {
+  .task-screen {
+    gap: 5px;
+    padding: 6px 10px;
   }
 
-  .timer,
-  .section-label,
-  .progress-label {
-    justify-self: center;
+  .task-header {
+    min-height: 24px;
+    font-size: 14px;
+  }
+
+  .nav-strip {
+    grid-template-columns: 42px minmax(0, 1fr) 42px;
+    gap: 6px;
   }
 
   .nav-items {
-    grid-template-columns: repeat(6, minmax(34px, 1fr));
+    gap: 5px;
   }
 
-  .options-grid {
-    grid-template-columns: repeat(2, minmax(120px, 1fr));
+  .icon-button,
+  .nav-item {
+    height: clamp(28px, 8dvh, 34px);
   }
 
   .stimulus-layout {
-    grid-template-rows: minmax(180px, 34vh) minmax(300px, 1fr);
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    grid-template-rows: minmax(0, 1fr);
+    gap: 6px;
   }
 
+  .question-frame {
+    width: min(380px, 38dvw, calc(76dvh * 9 / 7));
+  }
+
+  .options-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    width: min(520px, 54dvw, calc(76dvh * 12 / 5));
+    gap: 6px;
+  }
+
+  .option-tile {
+    padding: 4px;
+  }
+
+  .primary-action {
+    min-height: 40px;
+    padding: 8px 18px;
+  }
+
+  .task-footer {
+    height: 40px;
+  }
+}
+
+@media (orientation: portrait) and (max-width: 900px) {
+  body::before {
+    content: "请将设备横屏作答";
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: grid;
+    place-items: center;
+    padding: 32px;
+    color: #ffffff;
+    background: #08090b;
+    font-size: clamp(24px, 7vw, 40px);
+    font-weight: 700;
+    line-height: 1.35;
+    text-align: center;
+  }
+
+  body::after {
+    content: "旋转屏幕后页面会自动恢复";
+    position: fixed;
+    left: 24px;
+    right: 24px;
+    top: calc(50% + 46px);
+    z-index: 10000;
+    color: #b8c2d2;
+    font-size: 16px;
+    line-height: 1.45;
+    text-align: center;
+  }
+}
+
+@media (max-width: 760px) {
   .instruction-lines p {
     font-size: 20px;
   }
